@@ -1,0 +1,37 @@
+STUDENTU PAZYMIU PROGRAMA v3.0
+Autorius: Vytautas Paluckas (VU)
+==============================================================
+
+PALEIDIMAS
+  Start -> VU -> Vytautas-Paluckas -> Studentu pazymiu programa
+  arba darbalaukio nuoroda "Studentu pazymiu programa".
+  Programa paleidziama su administratoriaus teisemis (Windows paklaus patvirtinimo).
+
+DARBO APLANKAS
+  Visi programos sukurti failai (studentai*.txt, vargsiukai*.txt, kietiakiai*.txt)
+  saugomi aplanke:  C:\Program Files\VU\Vytautas-Paluckas\duomenys
+  Ji galima atidaryti per Start -> VU -> Vytautas-Paluckas -> Duomenu aplankas.
+
+MENIU
+  1  - Studentu duomenu ivedimas ranka
+  2  - Vardas ir pavarde ivedami, pazymiai sugeneruojami atsitiktinai
+  3  - Duomenu nuskaitymas is failo (Vardas Pavarde ND1 ... NDn Egz)
+  4  - Rezultatu isvedimas (vidurkis, mediana arba abu)
+  5  - Sugeneruoti 5 testinius failus (1 000 ... 10 000 000 irasu)
+  6  - Padalinti studentus i "vargsiukus" (< 5) ir "kietiakus" (>= 5)
+  7  - Spartos analize
+  8  - std::vector ir std::list palyginimas
+  9  - Rankinis ivedimas su objektu adresais
+  10 - Dalijimo strategiju palyginimas
+  11 - Abstrakcios klases Zmogus ir Rule of Three demonstracija
+  0  - Pabaiga
+
+  Patarimas: pirmiausia pasirinkite 5 (sugeneruoti failus), tada 7, 8 arba 10.
+
+GALUTINIS BALAS
+  Galutinis = 0.4 * ND + 0.6 * Egzaminas  (ND - vidurkis arba mediana).
+  Skaiciavimo funkcijos yra bibliotekoje skaiciavimai.dll.
+
+ISDIEGIMAS
+  Parametrai -> Programos -> Idiegtos programos -> "Studentu pazymiu programa" -> Isdiegti,
+  arba Start -> VU -> Vytautas-Paluckas -> Isdiegti.
