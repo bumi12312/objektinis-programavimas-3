@@ -35,6 +35,12 @@ TEST(Skaiciavimai, MedianaLyginisKiekis) {
     EXPECT_DOUBLE_EQ(mediana({1, 4, 2, 3}), 2.5);
 }
 
+TEST(Skaiciavimai, GalutinioBaloFormuleIsDll) {
+    EXPECT_DOUBLE_EQ(galutinisBalas(10, 10), 10.0);
+    EXPECT_DOUBLE_EQ(galutinisBalas(5, 10), 0.4 * 5 + 0.6 * 10);
+    EXPECT_STREQ(skaiciavimuVersija(), "skaiciavimai.dll v3.0");
+}
+
 TEST(Skaiciavimai, MedianaNekeiciaPradiniuDuomenu) {
     const std::vector<double> nd{9, 1, 5};
     mediana(nd);
