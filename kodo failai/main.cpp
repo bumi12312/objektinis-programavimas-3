@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include "studentas.h"
+#include "skaiciavimai.h"
 #include "ivestis.h"
 #include "isvestis.h"
 #include "generavimas.h"
@@ -17,6 +18,7 @@ using namespace std;
 int main()
 {
     srand((unsigned)time(0));
+    cout << "Studentu pazymiu programa v3.0 (naudojama " << skaiciavimuVersija() << ")\n";
     vector<Studentas> s;
     int pasirink;
     do {
