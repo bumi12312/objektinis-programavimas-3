@@ -1,11 +1,68 @@
-# Studentų pažymių programa – v2.0 (galutinė versija)
+# Studentų pažymių programa – v3.0 (diegimo paketas `Setup.exe`)
 
 Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (vidurkį arba medianą) ir egzamino rezultatus, duomenims surūšiuoti, suskirstyti į dvi kategorijas (`< 5.0` ir `>= 5.0`) bei `std::vector` ir `std::list` konteinerių ir skirstymo strategijų spartai tirti.
 
 ---
 
+## Greitas įdiegimas (Windows) – `Setup.exe`
+
+1. Atsisiųskite **`Setup.exe`** iš [Releases](../../releases) puslapio (naujausias `v3.0` leidimas → *Assets*).
+2. Paleiskite `Setup.exe`. Windows paprašys administratoriaus teisių (diegiama į `C:\Program Files`) – spauskite **Taip**.
+   *(Jei pasirodo „Windows protected your PC“ – spauskite **More info → Run anyway**, nes failas nepasirašytas skaitmeniniu parašu.)*
+3. Diegimo vedlyje: **Toliau → Sutinku** (licencija) → paliekamas aplankas **`C:\Program Files\VU\Vytautas-Paluckas`** → **Įdiegti** → **Baigti**.
+4. Programą paleiskite per **Start → VU → Vytautas-Paluckas → Studentu pazymiu programa** arba darbalaukio nuorodą. Programa visada paleidžiama **administratoriaus teisėmis**.
+5. **Išdiegimas:** *Parametrai → Programos → Įdiegtos programos* → „Studentu pazymiu programa (Vytautas-Paluckas)“ → **Išdiegti**, arba **Start → VU → Vytautas-Paluckas → Isdiegti**.
+
 <details>
-<summary><b>Diegimo instrukcija (CMake, bet kuri OS)</b></summary>
+<summary><b>Ką įdiegia <code>Setup.exe</code> (v3.0)</b></summary>
+
+| Kas | Kur |
+| :--- | :--- |
+| Programa `studentai.exe` | `C:\Program Files\VU\Vytautas-Paluckas\` |
+| Dinaminė biblioteka `skaiciavimai.dll` | `C:\Program Files\VU\Vytautas-Paluckas\` |
+| `Naudojimosi instrukcija.txt`, `LICENSE.txt` | `C:\Program Files\VU\Vytautas-Paluckas\` |
+| Darbo aplankas (čia kuriami `studentai*.txt` ir kt.) | `C:\Program Files\VU\Vytautas-Paluckas\duomenys\` |
+| Išdiegimo programa `Isdiegti.exe` | `C:\Program Files\VU\Vytautas-Paluckas\` |
+| Start meniu nuorodos: programa, instrukcija, duomenų aplankas, išdiegimas | **Start → VU → Vytautas-Paluckas** (visiems vartotojams) |
+| Darbalaukio nuoroda | `Studentu pazymiu programa` |
+| Įrašas „Programos ir funkcijos“ sąraše | „Studentu pazymiu programa (Vytautas-Paluckas)“, leidėjas VU, versija 3.0 |
+
+**Administratoriaus teisės:**
+- pats `Setup.exe` reikalauja administratoriaus teisių (`RequestExecutionLevel admin`);
+- įdiegta programa visada paleidžiama kaip administratorius – diegimo metu registre įrašoma `HKLM\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` → `RUNASADMIN`, o nuorodose įjungiama *Run as administrator* žymė.
+
+**Išdiegimas** pašalina visus failus, darbo aplanką, nuorodas ir registro įrašus.
+
+**Diegimo paketo kūrimas** (scenarijus `diegimas/setup.nsi`, [NSIS](https://nsis.sourceforge.io)):
+1. Sukompiliuokite programą Windows sistemai (Release) – žr. žemiau esančią CMake instrukciją.
+2. `studentai.exe` ir `skaiciavimai.dll` nukopijuokite į `diegimas/failai/`.
+3. Aplanke `diegimas` įvykdykite `makensis setup.nsi` – sukuriamas `Setup.exe`.
+
+</details>
+
+<details>
+<summary><b>Dinaminė biblioteka <code>skaiciavimai.dll</code> (v3.0)</b></summary>
+
+Galutinio balo skaičiavimo funkcijos iškeltos į atskirą dinaminę biblioteką:
+
+| Funkcija | Paskirtis |
+| :--- | :--- |
+| `double vidurkis(const std::vector<double>&)` | ND vidurkis |
+| `double mediana(const std::vector<double>&)` | ND mediana |
+| `double galutinisBalas(double nd, double egz)` | `0.4 * nd + 0.6 * egz` |
+| `const char* skaiciavimuVersija()` | Bibliotekos versija (rodoma programos pradžioje) |
+
+- Antraštė `skaiciavimai.h` naudoja makrokomandą `SKAICIAVIMAI_API`: kompiliuojant biblioteką ji tampa `__declspec(dllexport)`, o programai – `__declspec(dllimport)`.
+- CMake: `add_library(skaiciavimai SHARED skaiciavimai.cpp)`, o `studentai`, `palyginimas_O*` ir `unit_testai` su ja susiejami per `target_link_libraries`.
+- Klasė `Studentas` (`perskaiciuoti()`, `galBalas()`) kviečia šias funkcijas iš DLL. Programos pradžioje išvedama eilutė `Studentu pazymiu programa v3.0 (naudojama skaiciavimai.dll v3.0)`.
+- Ištrynus `skaiciavimai.dll`, programa nepasileidžia (Windows praneša, kad DLL nerasta) – tai įrodo, kad funkcijos imamos iš bibliotekos.
+
+</details>
+
+---
+
+<details>
+<summary><b>Kompiliavimas iš išeities kodo (CMake, bet kuri OS)</b></summary>
 
 **Reikalinga:** C++17 kompiliatorius (GCC / MinGW, Clang arba MSVC), [CMake](https://cmake.org/download/) ≥ 3.14 ir interneto ryšys pirmam sukonfigūravimui (CMake automatiškai atsisiunčia GoogleTest unit testams).
 
@@ -25,6 +82,7 @@ Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (v
    | `studentai_O1`, `studentai_O2`, `studentai_O3` | Ta pati programa su `-O1`, `-O2`, `-O3` optimizavimu |
    | `palyginimas_O1`, `_O2`, `_O3` | `struct` / `class` spartos matavimas (žr. v1.1 skyrių) |
    | `unit_testai` | GoogleTest unit testai |
+   | `skaiciavimai.dll` (`libskaiciavimai.so`) | Dinaminė biblioteka – turi būti tame pačiame aplanke kaip `.exe` |
 
 5. **Unit testų paleidimas:**
    ```bash
@@ -67,6 +125,9 @@ Paleiskite `studentai` (`studentai.exe`) – atsidarys meniu. Įveskite punkto n
 | `kodo failai/` | Programos išeities kodas (`.h`, `.cpp`) ir `CMakeLists.txt` |
 | `kodo failai/zmogus.h`, `studentas.h` | Klasės `Zmogus` (abstrakti) ir `Studentas` (išvestinė) |
 | `kodo failai/unit_testai.cpp` | GoogleTest unit testai |
+| `kodo failai/skaiciavimai.h`, `.cpp` | Dinaminės bibliotekos `skaiciavimai.dll` kodas |
+| `diegimas/setup.nsi` | Diegimo paketo (`Setup.exe`) scenarijus (NSIS) |
+| `diegimas/Naudojimosi instrukcija.txt` | Instrukcija, kuri įdiegiama kartu su programa |
 | `docs/html/` | Doxygen sugeneruota HTML dokumentacija (atidaryti `docs/html/index.html`) |
 | `Doxyfile` | Doxygen konfigūracija |
 | `nuotraukos/` | README naudojamos ekrano nuotraukos |
@@ -94,6 +155,7 @@ Paleiskite `studentai` (`studentai.exe`) – atsidarys meniu. Įveskite punkto n
 - **v1.2** – Realizuoti ir pademonstruoti *Rule of Three* metodai (`Studentas(const Studentas&)`, `operator=`, `~Studentas()`) bei perdengti įvesties (`operator>>`), išvesties (`operator<<`) ir palyginimo (`==`, `!=`, `<`) operatoriai.
 - **v1.5** – Sukurta abstrakti bazinė klasė `Zmogus` (su grynai virtualia funkcija `isvesti() = 0` ir virtualiu destruktoriumi), iš jos išvesta klasė `Studentas` (`public Zmogus`), išlaikant *Rule of Three* bei visą `v1.2` funkcionalumą.
 - **v2.0** – Galutinė versija: Doxygen HTML dokumentacija (`docs/html`), 25 GoogleTest unit testai klasėms `Studentas` ir `Zmogus`, CMake diegimas su testais (`ctest`), išsami naudojimosi ir diegimo instrukcija, sutvarkyta repozicija.
+- **v3.0** – Diegimo paketas `Setup.exe` (NSIS): diegimas į `C:\Program Files\VU\Vytautas-Paluckas`, nuorodos darbalaukyje ir Start meniu (VU → Vytautas-Paluckas), programa paleidžiama administratoriaus teisėmis, išdiegimas per „Programos ir funkcijos“. Skaičiavimo funkcijos iškeltos į dinaminę biblioteką `skaiciavimai.dll`.
 
 </details>
 
@@ -488,3 +550,8 @@ Testai faile `kodo failai/unit_testai.cpp`; GoogleTest CMake atsisiunčia automa
 2. **Unit testai:** 25 GoogleTest testai automatiškai patikrina pagrindines klasių savybes (skaičiavimus, įvestį / išvestį, Rule of Three, abstrakčią klasę ir virtualų destruktorių). Pakeitus kodą užtenka paleisti `ctest`, kad būtų matyti, ar niekas nesugedo – tai ir yra *Test Driven Development* principo nauda.
 3. **Diegimas:** visas projektas (programa, spartos matavimai ir testai) sukompiliuojamas dviem CMake komandomis bet kurioje OS.
 
+# Išvados (v3.0)
+
+1. **Diegimo paketas:** vietoje pavienio `.exe` naudotojas gauna vieną `Setup.exe`, kuris pats sukuria programos ir darbo aplankus, Start meniu bei darbalaukio nuorodas ir įrašą „Programos ir funkcijos“ sąraše – programą galima tvarkingai išdiegti nepaliekant failų ar registro įrašų.
+2. **Administratoriaus teisės:** diegimas į `C:\Program Files` reikalauja administratoriaus teisių, todėl jų prašo ir `Setup.exe`, ir pati programa (ji rašo duomenų failus į savo aplanką `Program Files` kataloge).
+3. **DLL:** skaičiavimo funkcijų iškėlimas į `skaiciavimai.dll` atskiria skaičiavimo logiką nuo programos – biblioteką galima atnaujinti ar naudoti kitose programose neperkompiliuojant `studentai.exe`.
