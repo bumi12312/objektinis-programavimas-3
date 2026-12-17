@@ -1,0 +1,26 @@
+# Doxygen konfiguracija. Dokumentacijos generavimas (repozicijos saknyje):
+#   doxygen Doxyfile
+# Rezultatas: docs/html/index.html
+
+PROJECT_NAME           = "Studentu pazymiu programa"
+PROJECT_NUMBER         = v3.0
+PROJECT_BRIEF          = "Studentas ir Zmogus klasiu dokumentacija"
+OUTPUT_DIRECTORY       = docs
+OUTPUT_LANGUAGE        = English
+INPUT                  = "kodo failai/zmogus.h" "kodo failai/studentas.h" "kodo failai/skaiciavimai.h" "kodo failai/zmogus.cpp" "kodo failai/studentas.cpp" "kodo failai/skaiciavimai.cpp"
+FILE_PATTERNS          = *.h *.cpp
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+INPUT_ENCODING         = UTF-8
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = NO
+SEARCHENGINE           = NO
+HAVE_DOT               = NO
+SOURCE_BROWSER         = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
