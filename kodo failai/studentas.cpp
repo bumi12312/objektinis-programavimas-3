@@ -7,23 +7,6 @@
 #include <sstream>
 #include <utility>
 
-double vidurkis(const std::vector<double>& nd) {
-    if (nd.empty()) return 0.0;
-    double suma = std::accumulate(nd.begin(), nd.end(), 0.0);
-    return suma / nd.size();
-}
-
-double mediana(const std::vector<double>& nd) {
-    if (nd.empty()) return 0.0;
-    std::vector<double> v = nd; 
-    std::sort(v.begin(), v.end());
-    size_t n = v.size();
-    if (n % 2 == 1) {
-        return v[n / 2];
-    }
-    return (v[n / 2 - 1] + v[n / 2]) / 2.0;
-}
-
 int Studentas::gyvuObjektu_ = 0;
 
 Studentas::Studentas()
@@ -98,12 +81,12 @@ Studentas& Studentas::operator=(Studentas&& other) noexcept {
 }
 
 void Studentas::perskaiciuoti() {
-    galutinisVid_ = 0.4 * vidurkis(nd_) + 0.6 * egzaminas_;
-    galutinisMed_ = 0.4 * mediana(nd_) + 0.6 * egzaminas_;
+    galutinisVid_ = galutinisBalas(vidurkis(nd_), egzaminas_);
+    galutinisMed_ = galutinisBalas(mediana(nd_), egzaminas_);
 }
 
 double Studentas::galBalas(double (*skaiciavimoMetodas)(const std::vector<double>&)) const {
-    return 0.4 * skaiciavimoMetodas(nd_) + 0.6 * egzaminas_;
+    return galutinisBalas(skaiciavimoMetodas(nd_), egzaminas_);
 }
 
 std::istream& Studentas::readStudent(std::istream& is) {
