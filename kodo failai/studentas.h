@@ -1,5 +1,5 @@
 /**
- * @mainpage Studentų pažymių programa – v2.0
+ * @mainpage Studentų pažymių programa – v3.0
  *
  * Programa skaičiuoja studentų galutinius balus (`0.4 * ND + 0.6 * egzaminas`,
  * kur ND – namų darbų vidurkis arba mediana), dalina studentus į dvi grupes
@@ -10,7 +10,11 @@
  * - Studentas – išvestinė klasė su pažymiais, Rule of Three/Five metodais ir
  *   perdengtais `>>` / `<<` operatoriais.
  *
+ * - skaiciavimai.h – vidurkio, medianos ir galutinio balo funkcijos, sukompiliuotos
+ *   į atskirą dinaminę biblioteką `skaiciavimai.dll`.
+ *
  * Klasių elgsena patikrinta unit testais (`unit_testai.cpp`, GoogleTest).
+ * Windows sistemai programa platinama kaip diegimo failas `Setup.exe`.
  */
 
 /**
@@ -21,23 +25,12 @@
 #define STUDENTAS_H
 
 #include "zmogus.h"
+#include "skaiciavimai.h"
 #include <iostream>
 #include <string>
 #include <vector>
 
-/**
- * @brief Apskaičiuoja pažymių vidurkį.
- * @param nd pažymių vektorius
- * @return vidurkis arba 0, jei vektorius tuščias
- */
-double vidurkis(const std::vector<double>& nd);
-
-/**
- * @brief Apskaičiuoja pažymių medianą.
- * @param nd pažymių vektorius (nekeičiamas – rūšiuojama kopija)
- * @return mediana arba 0, jei vektorius tuščias
- */
-double mediana(const std::vector<double>& nd);
+// vidurkis(), mediana() ir galutinisBalas() yra dinaminėje bibliotekoje skaiciavimai.dll
 
 /// @brief Kurį galutinį balą rodyti išvedant į ekraną.
 enum class IsvedimoRezimas {
